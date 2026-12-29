@@ -137,6 +137,7 @@ h2{font-size:11px;text-transform:uppercase;letter-spacing:.14em;color:var(--fain
   text-decoration:none;transition:color .2s ease}
 .reel:hover{color:var(--accent);text-decoration:underline}
 .empty{color:var(--muted);font-size:14px;padding:12px 2px;line-height:1.6}
+.sheet-handle-wrap{display:none}
 .note-line{color:var(--faint);font-size:12px;padding:10px 30px 20px;line-height:1.55}
 
 /* Leaflet dark polish */
@@ -169,43 +170,58 @@ h2{font-size:11px;text-transform:uppercase;letter-spacing:.14em;color:var(--fain
 .marker-cluster{background:transparent}
 .marker-cluster div{background:transparent;margin:0}
 
+
 @media(max-width:820px){
-  header{padding:14px 14px 0}
-  .eyebrow{font-size:10px}
-  h1{font-size:30px;margin-top:3px}
-  .sub{font-size:13px;margin-top:5px}
-  .header-top{gap:12px}
-  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;width:100%}
-  .stat{min-width:0;padding:8px 10px;border-radius:14px}
-  .stat b{font-size:17px}.stat span{font-size:9px;letter-spacing:.08em}
-  .tabs{padding:12px 14px 2px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;
-    -webkit-overflow-scrolling:touch}
-  .tabs::-webkit-scrollbar{display:none}
-  .tab{flex:none;padding:8px 14px;font-size:13px}
-  .layout{display:block;height:auto;min-height:0;padding:10px 14px 4px}
-  #map-wrap{height:45vh;height:45dvh;min-height:300px;position:sticky;top:8px;z-index:500;
-    border-radius:20px;margin-bottom:12px}
-  .map-badge{left:auto;right:10px;top:10px;bottom:auto;padding:6px 11px;font-size:12px;
+  html,body{height:100dvh;overflow:hidden}
+  /* Compact title overlaying the fixed map */
+  header{position:fixed;top:0;left:0;right:0;z-index:700;padding:12px 14px 0;pointer-events:none}
+  .header-top{display:block}
+  .header-top>div:first-child{display:inline-block;background:rgba(13,15,22,.55);
+    border:1px solid var(--line);backdrop-filter:blur(12px);border-radius:16px;padding:8px 13px}
+  .eyebrow{font-size:9px}
+  h1{font-size:23px;margin-top:2px}
+  .sub,.stats,.note-line{display:none}
+  /* Fixed map behind/above sheet; visible portion shrinks as sheet rises */
+  .layout{display:block;height:100dvh;min-height:0;padding:0}
+  #map-wrap{position:fixed;top:0;left:0;right:0;height:78dvh;min-height:0;z-index:1;
+    border-radius:0 0 26px 26px;margin:0;border:none}
+  .map-badge{left:auto;right:10px;top:76px;bottom:auto;padding:6px 11px;font-size:12px;
     max-width:70vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .leaflet-control-zoom{display:none!important}
+  .leaflet-bottom{bottom:calc(var(--sheet-h,55dvh) - 20dvh);transition:bottom .38s cubic-bezier(.32,.72,.24,1)}
   .leaflet-control-attribution{font-size:9px!important;max-width:58vw;white-space:nowrap;
     overflow:hidden;text-overflow:ellipsis;padding:2px 7px}
   .leaflet-popup-content{margin:12px 14px;font-size:13px}
-  aside{max-height:none;border-radius:20px}
-  .panel-head{padding:14px 14px 0}
-  .panel-scroll{overflow:visible;padding:2px 14px 14px}
-  input[type=search]{padding:11px 14px 11px 40px;font-size:14px;border-radius:14px}
+  /* Bottom sheet */
+  aside{position:fixed;left:0;right:0;bottom:0;z-index:800;height:88dvh;max-height:88dvh;
+    border-radius:26px 26px 0 0;border-bottom:none;
+    background:rgba(17,20,28,.94);backdrop-filter:blur(20px);
+    box-shadow:0 -18px 50px rgba(0,0,0,.6);
+    transform:translateY(calc(88dvh - var(--sheet-h,55dvh)));
+    transition:transform .38s cubic-bezier(.32,.72,.24,1);will-change:transform}
+  aside.dragging{transition:none}
+  .sheet-handle-wrap{display:flex;flex:none;align-items:center;justify-content:center;
+    height:30px;cursor:grab;touch-action:none;-webkit-tap-highlight-color:transparent}
+  .sheet-handle-wrap:active{cursor:grabbing}
+  .sheet-handle{width:46px;height:5px;border-radius:99px;background:rgba(255,255,255,.35)}
+  .tabs{flex:none;padding:2px 14px 10px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;
+    -webkit-overflow-scrolling:touch}
+  .tabs::-webkit-scrollbar{display:none}
+  .tab{flex:none;padding:8px 14px;font-size:13px}
+  .panel-head{padding:0 14px 0}
+  .panel-scroll{overflow-y:auto;overflow-x:hidden;padding:2px 14px calc(18px + env(safe-area-inset-bottom));
+    -webkit-overflow-scrolling:touch}
+  input[type=search]{padding:11px 14px 11px 40px;font-size:16px;border-radius:14px}
   .chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:10px 0 0;
     -webkit-overflow-scrolling:touch}
   .chips::-webkit-scrollbar{display:none}
   .chip{flex:none;padding:5px 12px;font-size:12.5px}
   h2{margin:18px 0 6px}
-  .row{padding:8px 10px;font-size:14px}
-  .card{padding:14px 15px 12px;border-radius:16px;margin:8px 0;scroll-margin-top:calc(45dvh + 20px)}
+  .row{padding:9px 10px;font-size:14px}
+  .card{padding:14px 15px 12px;border-radius:16px;margin:8px 0}
   .card b{font-size:15px;padding-right:0}
   .note{padding-bottom:16px}
   .selected-bar{margin-top:12px;padding:9px 12px}
-  .note-line{padding:8px 14px 18px}
   .pin-dot{width:12px;height:12px;border-width:2px}
   .cluster-badge{border-width:2px}
 }
@@ -267,7 +283,7 @@ const REGIONS=[
  {id:'asia',label:'Rest of Asia',test:p=>p.continent==='Asia'&&!['Japan','India','China'].includes(p.country),
   bounds:[[-11,58],[56,147]],minZoom:3},
 ];
-let ALL=[],region=REGIONS[0],category='all',query='',country=null,city=null,selected=null;
+let ALL=[],region=REGIONS[0],category='all',query='',country=null,city=null,selected=null,clusterSet=null;
 const markers=new Map(); /* place object -> marker */
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -280,11 +296,14 @@ L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_D
 L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Reference/MapServer/tile/{z}/{y}/{x}',
  {maxZoom:19}).addTo(map);
 
+function mapPad(){return isMobile()
+  ?{paddingTopLeft:[16,92],paddingBottomRight:[16,Math.round(window.innerHeight*SHEET[sheetState]/100)+16]}
+  :{padding:[12,12]}}
 function lockToRegion(fly=true){
   const b=L.latLngBounds(region.bounds);
   map.setMaxBounds(b);
   map.setMinZoom(region.minZoom);
-  if(fly)map.flyToBounds(b,{duration:.9,padding:[12,12]});
+  if(fly)map.flyToBounds(b,{duration:.9,...mapPad()});
   $('mapBadge').innerHTML=region.id==='world'
     ?'World · <span>'+ALL.length+' places</span>'
     :esc(region.label)+' · <span>'+ALL.filter(region.test).length+' places</span>';
@@ -298,13 +317,83 @@ const cluster=L.markerClusterGroup({maxClusterRadius:55,showCoverageOnHover:fals
    iconSize:[size,size],iconAnchor:[size/2,size/2]});
  }});
 map.addLayer(cluster);
+cluster.on('clusterclick',e=>{
+  if(!isMobile())return;
+  const rev=new Map([...markers.entries()].map(([p,m])=>[m,p]));
+  const places=e.layer.getAllChildMarkers().map(m=>rev.get(m)).filter(Boolean);
+  if(!places.length)return;
+  setTimeout(()=>{ /* let the cluster zoom finish first */
+    selected=null;
+    if(places.every(p=>p.city===places[0].city&&p.country===places[0].country)){
+      country=places[0].country;city=places[0].city;clusterSet=null;render();
+    }else{
+      clusterSet=new Set(places);renderResults(filtered());
+    }
+    setSheet('half');
+    $('panelScroll').scrollTo({top:0,behavior:'smooth'});
+  },480);
+});
 
 function inRegion(){return ALL.filter(region.test)}
 function filtered(){const q=query.toLowerCase();return inRegion().filter(p=>
- (category==='all'||p.category===category)&&(!country||p.country===country)&&(!city||p.city===city)&&
+ (category==='all'||p.category===category)&&(!country||p.country===country)&&(!city||p.city===city)&&(!clusterSet||clusterSet.has(p))&&
  (!q||(p.name+' '+p.city+' '+p.country+' '+p.note).toLowerCase().includes(q)))}
 function counts(list,key){const m=new Map();list.forEach(p=>m.set(p[key],(m.get(p[key])||0)+1));
  return[...m.entries()].sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0]))}
+
+
+/* --- Mobile bottom sheet --- */
+const SHEET={peek:25,half:55,full:88};
+let sheetState='half';
+const asideEl=document.querySelector('aside'),tabsEl=$('tabs'),layoutEl=document.querySelector('.layout');
+const handleWrap=document.createElement('div');
+handleWrap.className='sheet-handle-wrap';
+handleWrap.setAttribute('role','button');handleWrap.setAttribute('tabindex','0');
+handleWrap.setAttribute('aria-label','Drag or tap to resize places panel');
+handleWrap.innerHTML='<div class="sheet-handle"></div>';
+asideEl.prepend(handleWrap);
+function setSheet(state){
+  sheetState=state;
+  asideEl.style.setProperty('--sheet-h',SHEET[state]+'dvh');
+  document.documentElement.style.setProperty('--sheet-h',SHEET[state]+'dvh');
+}
+function placeTabs(){
+  if(isMobile())asideEl.insertBefore(tabsEl,asideEl.querySelector('.panel-head'));
+  else document.body.insertBefore(tabsEl,layoutEl);
+}
+placeTabs();setSheet('half');
+window.matchMedia('(max-width:820px)').addEventListener?.('change',()=>{placeTabs();map.invalidateSize()});
+(function(){
+  let startY=0,startH=0,dragging=false,moved=0;
+  handleWrap.addEventListener('pointerdown',e=>{
+    if(!isMobile())return;
+    dragging=true;moved=0;startY=e.clientY;
+    startH=SHEET[sheetState]/100*window.innerHeight;
+    asideEl.classList.add('dragging');
+    handleWrap.setPointerCapture(e.pointerId);
+  });
+  handleWrap.addEventListener('pointermove',e=>{
+    if(!dragging)return;
+    const dy=startY-e.clientY;moved=Math.max(moved,Math.abs(dy));
+    const h=Math.min(88,Math.max(16,(startH+dy)/window.innerHeight*100));
+    asideEl.style.setProperty('--sheet-h',h+'dvh');document.documentElement.style.setProperty('--sheet-h',h+'dvh');
+  });
+  const end=e=>{
+    if(!dragging)return;dragging=false;asideEl.classList.remove('dragging');
+    if(moved<7){ /* tap: cycle peek -> half -> full -> peek */
+      setSheet(sheetState==='peek'?'half':sheetState==='half'?'full':'peek');return;
+    }
+    const cur=parseFloat(asideEl.style.getPropertyValue('--sheet-h'))||SHEET[sheetState];
+    const nearest=Object.entries(SHEET).sort((a,b)=>Math.abs(a[1]-cur)-Math.abs(b[1]-cur))[0][0];
+    setSheet(nearest);
+  };
+  handleWrap.addEventListener('pointerup',end);
+  handleWrap.addEventListener('pointercancel',end);
+  handleWrap.addEventListener('keydown',e=>{
+    if(e.key==='Enter'||e.key===' '){e.preventDefault();
+      setSheet(sheetState==='peek'?'half':sheetState==='half'?'full':'peek')}
+  });
+})();
 
 function renderStats(){
  const countries=new Set(ALL.map(p=>p.country)).size;
@@ -316,7 +405,8 @@ function renderStats(){
   `<div class="stat"><b>${new Set(ALL.map(p=>p.continent)).size}</b><span>Continents</span></div>`;
 }
 function switchRegion(r){
-  region=r;country=city=null;selected=null;
+  region=r;country=city=null;selected=null;clusterSet=null;
+  if(isMobile())setSheet('peek');
   lockToRegion(true);render();
 }
 function renderTabs(){$('tabs').innerHTML=REGIONS.map(r=>{
@@ -326,7 +416,7 @@ function renderTabs(){$('tabs').innerHTML=REGIONS.map(r=>{
   switchRegion(REGIONS.find(r=>r.id===b.dataset.r)))}
 function renderChips(){const cats=['all',...new Set(inRegion().map(p=>p.category))];
  $('chips').innerHTML=cats.map(c=>`<button class="chip${c===category?' active':''}" data-c="${esc(c)}">${esc(c)}</button>`).join('');
- document.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{category=b.dataset.c;selected=null;render()})}
+ document.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{category=b.dataset.c;selected=null;clusterSet=null;render()})}
 function indexRows(title,entries,active,attr){
  return`<h2>${title}</h2>`+entries.map(([k,n])=>
  `<div class="row${k===active?' active':''}" data-${attr}="${esc(k)}"><span>${esc(k)}</span><span class="n">${n}</span></div>`).join('')}
@@ -337,18 +427,18 @@ function renderIndex(){const base=inRegion();let html='';
  if(country||city)html+=`<p><button class="clear" id="clearFilter">Clear country/city filter ×</button></p>`;
  $('index').innerHTML=html;
  document.querySelectorAll('[data-country]').forEach(el=>el.onclick=()=>{
-  country=country===el.dataset.country?null:el.dataset.country;city=null;selected=null;render();fitTo(filtered())});
+  country=country===el.dataset.country?null:el.dataset.country;city=null;selected=null;clusterSet=null;if(isMobile())setSheet('peek');render();fitTo(filtered())});
  document.querySelectorAll('[data-city]').forEach(el=>el.onclick=()=>{
-  city=city===el.dataset.city?null:el.dataset.city;selected=null;render();fitTo(filtered())});
+  city=city===el.dataset.city?null:el.dataset.city;selected=null;clusterSet=null;if(isMobile())setSheet('peek');render();fitTo(filtered())});
  document.querySelectorAll('[data-continent]').forEach(el=>el.onclick=()=>{
   const r={Europe:'europe','North America':'na',Asia:'asia'}[el.dataset.continent];
   if(r)switchRegion(REGIONS.find(x=>x.id===r))});
- const c=$('clearFilter');if(c)c.onclick=()=>{country=city=null;selected=null;render();lockToRegion(true)}}
+ const c=$('clearFilter');if(c)c.onclick=()=>{country=city=null;selected=null;clusterSet=null;render();lockToRegion(true)}}
 function fitTo(list){if(!list.length)return;
  const b=L.latLngBounds(list.map(p=>[p.lat,p.lng])).pad(0.14);
  /* stay inside the locked region */
  map.flyToBounds(b.intersects(L.latLngBounds(region.bounds))?b:L.latLngBounds(region.bounds),
-  {duration:.9,padding:[24,24]})}
+  {duration:.9,...mapPad()})}
 function renderMap(list){cluster.clearLayers();markers.clear();
  list.forEach(p=>{if(p.lat==null||p.lng==null)return;
   const m=L.marker([p.lat,p.lng],{icon:pinIcon()})
@@ -367,34 +457,40 @@ function renderResults(list){
  const shown=selected?[selected]:list.slice().sort((a,b)=>
    a.country.localeCompare(b.country)||a.city.localeCompare(b.city)||a.name.localeCompare(b.name));
  $('resultsTitle').textContent=selected?'Selected place':`Places · ${list.length}`;
- $('selectedBar').classList.toggle('show',!!selected);
+ $('selectedBar').classList.toggle('show',!!selected||!!clusterSet);
  if(selected)$('selectedName').textContent=selected.name;
+ else if(clusterSet)$('selectedName').textContent=list.length+' places here';
  $('results').innerHTML=shown.map(cardHTML).join('')
   ||'<p class="empty">No places match. Try clearing the search or filters.</p>';
  document.querySelectorAll('.card').forEach(el=>el.onclick=()=>{
   const p=ALL[+el.dataset.idx];if(p)selectPlace(p,true)})}
 function selectPlace(p,fly){
-  selected=p;
+  selected=p;clusterSet=null;
   renderResults(filtered());
-  const card=document.querySelector('.card.selected');
-  if(card)card.scrollIntoView({behavior:'smooth',block:'nearest'});
   const m=markers.get(p);
-  if(fly&&m){
-    /* zoom to pin, expanding its cluster if needed, then open popup */
-    cluster.zoomToShowLayer(m,()=>m.openPopup());
+  if(fly){ /* card tap: lower sheet, fly map to pin */
+    if(isMobile())setSheet('peek');
+    if(m)setTimeout(()=>cluster.zoomToShowLayer(m,()=>m.openPopup()),isMobile()?120:0);
+  }else{ /* pin tap: raise sheet, show its card */
+    if(isMobile()){setSheet('half');
+      const pt=map.latLngToContainerPoint([p.lat,p.lng]),limit=window.innerHeight*0.36;
+      if(pt.y>limit)map.panBy([0,pt.y-limit],{animate:true,duration:.4});}
+    const card=document.querySelector('.card.selected');
+    if(card)setTimeout(()=>card.scrollIntoView({behavior:'smooth',block:'nearest'}),60);
   }
 }
-$('clearSelected').onclick=()=>{selected=null;map.closePopup();renderResults(filtered())};
+$('clearSelected').onclick=()=>{selected=null;clusterSet=null;map.closePopup();render()};
 function render(){renderTabs();renderChips();renderIndex();
  const list=filtered();renderMap(list);renderResults(list)}
-$('search').addEventListener('input',e=>{query=e.target.value.trim();selected=null;render()});
+$('search').addEventListener('input',e=>{query=e.target.value.trim();selected=null;clusterSet=null;render()});
+$('search').addEventListener('focus',()=>{if(isMobile())setSheet('full')});
 document.addEventListener('keydown',e=>{
  if(e.key==='/'&&document.activeElement!==$('search')){e.preventDefault();$('search').focus()}
- if(e.key==='Escape'){selected=null;$('search').value='';query='';render()}});
+ if(e.key==='Escape'){selected=null;clusterSet=null;$('search').value='';query='';render()}});
 let wasMobile=isMobile(),resizeT;
 window.addEventListener('resize',()=>{clearTimeout(resizeT);resizeT=setTimeout(()=>{map.invalidateSize();if(isMobile()!==wasMobile){wasMobile=isMobile();renderMap(filtered())}},180)});
 fetch('places.json').then(r=>r.json()).then(d=>{ALL=d;renderStats();lockToRegion(false);
- map.fitBounds(L.latLngBounds(region.bounds),{padding:[12,12]});render()})
+ map.fitBounds(L.latLngBounds(region.bounds),mapPad());render()})
  .catch(()=>{$('stats').innerHTML='<div class="stat"><b>—</b><span>Could not load places.json</span></div>'});
 </script>
 </body>
