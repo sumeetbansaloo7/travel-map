@@ -36,3 +36,6 @@ then open http://localhost:8080.
 
 Data file: `places.json` — array of
 `{name, city, country, continent, category, note, lat, lng, source_url, collection}`.
+
+## UI regression checklist
+Dark mode only (no light toggle); Esri dark tiles with English labels (no API key - do not use CARTO); region tabs lock map bounds; pin click filters the side panel; neutral "Travel Map" heading with no "saved" wording; panel scrollbar contained in rounded corners. Weekly data updates should only change places.json.
