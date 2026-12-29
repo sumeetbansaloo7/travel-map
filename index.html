@@ -4,52 +4,185 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Saved Places Map</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css">
-<link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css">
+<script>
+/* Set theme before paint: saved choice, else system */
+(function(){var t=null;try{t=localStorage.getItem('spm-theme')}catch(e){}
+ if(t!=='light'&&t!=='dark')t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';
+ document.documentElement.dataset.theme=t;})();
+</script>
 <style>
-:root{--bg:#f7f5f0;--panel:#fff;--ink:#1c1a17;--muted:#6f6a61;--line:#e5e0d5;--accent:#b3541e;--chip:#f0ebe1}
-@media(prefers-color-scheme:dark){:root{--bg:#161512;--panel:#201e1a;--ink:#f2eee6;--muted:#a49c8f;--line:#38342c;--accent:#e08a4c;--chip:#2c2924}}
-*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:var(--ink)}
-header{padding:14px 18px 8px}h1{margin:0;font-size:22px}.sub{color:var(--muted);font-size:13px;margin-top:2px}
-.tabs{display:flex;gap:6px;flex-wrap:wrap;padding:8px 18px}
-.tab{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:999px;padding:7px 14px;cursor:pointer;font-size:14px}
-.tab:hover{border-color:var(--accent)}.tab.active{background:var(--accent);color:#fff;border-color:var(--accent)}
-.layout{display:grid;grid-template-columns:minmax(0,1fr) clamp(360px,36vw,600px);gap:0;height:calc(100vh - 132px)}
-#map{min-height:320px;z-index:0}
-aside{background:var(--panel);border-left:1px solid var(--line);overflow-y:auto;padding:14px 16px;overscroll-behavior:contain}
-input[type=search]{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font-size:15px}
-.chips{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
-.chip{border:1px solid var(--line);background:var(--chip);color:var(--ink);border-radius:999px;padding:4px 11px;cursor:pointer;font-size:13px;text-transform:capitalize}
-.chip.active{background:var(--accent);color:#fff;border-color:var(--accent)}
-h2{font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:16px 0 6px}
-.row{display:flex;justify-content:space-between;padding:5px 8px;border-radius:8px;cursor:pointer;font-size:14px}
-.row:hover{background:var(--chip)}.row.active{background:var(--chip);font-weight:600}.row .n{color:var(--muted)}
-.card{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:8px 0;position:relative;cursor:pointer}
-.card:hover{border-color:var(--accent)}.card b{font-size:15px}
-.meta{color:var(--muted);font-size:12.5px;margin-top:2px;text-transform:capitalize}
-.note{font-size:13.5px;margin-top:4px}
-.reel{position:absolute;right:10px;bottom:8px;font-size:11px;color:var(--muted);text-decoration:none}
+:root{
+  --bg:#f4f2ec;--panel:rgba(255,255,255,.86);--card:#ffffff;--ink:#1a1815;--muted:#767064;
+  --line:rgba(26,24,21,.09);--accent:#c65a21;--accent-ink:#ffffff;--accent-soft:rgba(198,90,33,.12);
+  --chip:#efe9dd;--shadow:0 10px 34px rgba(60,44,20,.13);--shadow-sm:0 2px 10px rgba(60,44,20,.08);
+  --header-grad:linear-gradient(120deg,#2b2118 0%,#59331c 55%,#c65a21 130%);
+  --scroll:#cfc6b4;--popup-bg:#ffffff;
+}
+html[data-theme="dark"]{
+  --bg:#101114;--panel:rgba(24,25,30,.88);--card:#1d1f26;--ink:#f2f0ea;--muted:#a09a8e;
+  --line:rgba(255,255,255,.09);--accent:#ef8a4c;--accent-ink:#1c1208;--accent-soft:rgba(239,138,76,.16);
+  --chip:#26282f;--shadow:0 12px 36px rgba(0,0,0,.5);--shadow-sm:0 2px 12px rgba(0,0,0,.4);
+  --header-grad:linear-gradient(120deg,#17130f 0%,#3a2415 55%,#8a451c 130%);
+  --scroll:#3a3d47;--popup-bg:#1d1f26;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;font-family:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:var(--ink);
+  -webkit-font-smoothing:antialiased;transition:background .35s ease,color .35s ease}
+button{font-family:inherit}
+
+/* Header */
+header{background:var(--header-grad);color:#fff;padding:22px 26px 18px;position:relative;overflow:hidden}
+header::after{content:"";position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(560px 220px at 88% -40%,rgba(255,255,255,.22),transparent 65%)}
+.header-row{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;position:relative;z-index:1}
+h1{margin:0;font-size:clamp(24px,3.4vw,34px);font-weight:800;letter-spacing:-.02em}
+.sub{color:rgba(255,255,255,.82);font-size:13.5px;margin-top:5px;font-weight:500}
+.stats{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap;position:relative;z-index:1}
+.stat{background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.18);backdrop-filter:blur(8px);
+  border-radius:14px;padding:9px 16px;min-width:104px}
+.stat b{display:block;font-size:21px;font-weight:800;letter-spacing:-.01em;line-height:1.1}
+.stat span{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.09em;color:rgba(255,255,255,.75)}
+.theme-toggle{flex:none;display:inline-flex;align-items:center;gap:8px;border:1px solid rgba(255,255,255,.28);
+  background:rgba(255,255,255,.12);color:#fff;border-radius:999px;padding:8px 15px;font-size:13px;font-weight:600;
+  cursor:pointer;backdrop-filter:blur(8px);transition:background .2s ease,transform .2s ease}
+.theme-toggle:hover{background:rgba(255,255,255,.24);transform:translateY(-1px)}
+.theme-toggle svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+
+/* Tabs */
+.tabs{display:flex;gap:8px;flex-wrap:wrap;padding:16px 26px 4px}
+.tab{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;
+  padding:9px 17px;cursor:pointer;font-size:14px;font-weight:600;box-shadow:var(--shadow-sm);
+  transition:all .22s ease}
+.tab .n{color:var(--muted);font-weight:600;font-size:12.5px;margin-left:5px}
+.tab:hover{transform:translateY(-1px);border-color:var(--accent);color:var(--accent)}
+.tab.active{background:var(--accent);color:var(--accent-ink);border-color:transparent;
+  box-shadow:0 8px 22px var(--accent-soft),var(--shadow-sm)}
+.tab.active .n{color:inherit;opacity:.75}
+
+/* Layout */
+.layout{display:grid;grid-template-columns:minmax(0,1fr) clamp(370px,36vw,610px);gap:18px;
+  padding:16px 26px 8px;height:calc(100vh - 238px);min-height:480px}
+#map-wrap{position:relative;border-radius:22px;overflow:hidden;box-shadow:var(--shadow);
+  border:1px solid var(--line);min-height:340px}
+#map{position:absolute;inset:0;z-index:0;background:var(--bg)}
+aside{background:var(--panel);backdrop-filter:blur(14px);border:1px solid var(--line);border-radius:22px;
+  box-shadow:var(--shadow);overflow-y:auto;padding:20px 20px 14px;overscroll-behavior:contain}
+aside::-webkit-scrollbar{width:9px}
+aside::-webkit-scrollbar-thumb{background:var(--scroll);border-radius:99px;border:2px solid transparent;background-clip:padding-box}
+aside::-webkit-scrollbar-track{background:transparent}
+
+.search-wrap{position:relative}
+.search-wrap svg{position:absolute;left:14px;top:50%;transform:translateY(-50%);width:17px;height:17px;
+  fill:none;stroke:var(--muted);stroke-width:2.2;stroke-linecap:round;pointer-events:none}
+input[type=search]{width:100%;padding:13px 16px 13px 42px;border:1.5px solid var(--line);border-radius:15px;
+  background:var(--card);color:var(--ink);font-size:15px;font-family:inherit;outline:none;
+  transition:border-color .2s ease,box-shadow .2s ease}
+input[type=search]:focus{border-color:var(--accent);box-shadow:0 0 0 4px var(--accent-soft)}
+input[type=search]::placeholder{color:var(--muted)}
+
+.chips{display:flex;gap:7px;flex-wrap:wrap;margin:14px 0 4px}
+.chip{border:1px solid var(--line);background:var(--chip);color:var(--ink);border-radius:999px;
+  padding:6px 14px;cursor:pointer;font-size:13px;font-weight:600;text-transform:capitalize;transition:all .2s ease}
+.chip:hover{border-color:var(--accent);color:var(--accent);transform:translateY(-1px)}
+.chip.active{background:var(--accent);color:var(--accent-ink);border-color:transparent}
+
+h2{font-size:11.5px;text-transform:uppercase;letter-spacing:.11em;color:var(--muted);
+  margin:22px 0 8px;font-weight:700}
+.row{display:flex;justify-content:space-between;align-items:center;padding:8px 12px;border-radius:12px;
+  cursor:pointer;font-size:14.5px;font-weight:500;transition:background .18s ease,transform .18s ease}
+.row:hover{background:var(--accent-soft);transform:translateX(2px)}
+.row.active{background:var(--accent-soft);font-weight:700;color:var(--accent)}
+.row .n{color:var(--muted);font-size:12.5px;font-weight:600;background:var(--chip);
+  border-radius:999px;padding:2px 9px}
+.row.active .n{background:var(--accent);color:var(--accent-ink)}
+.clear{font-size:13px;font-weight:600;color:var(--accent);cursor:pointer;background:none;border:none;padding:4px 2px}
+.clear:hover{text-decoration:underline}
+
+.card{background:var(--card);border:1px solid var(--line);border-radius:17px;padding:15px 17px 13px;
+  margin:10px 0;position:relative;cursor:pointer;box-shadow:var(--shadow-sm);
+  transition:transform .22s ease,box-shadow .22s ease,border-color .22s ease;animation:rise .35s ease both}
+@keyframes rise{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:none}}
+.card:hover{transform:translateY(-2px);box-shadow:var(--shadow);border-color:var(--accent)}
+.card b{font-size:15.5px;font-weight:700;letter-spacing:-.01em;padding-right:64px;display:block}
+.meta{color:var(--muted);font-size:12.5px;margin-top:4px;font-weight:500}
+.meta .cat{color:var(--accent);font-weight:700;text-transform:capitalize}
+.note{font-size:13.5px;line-height:1.5;margin-top:6px;color:var(--ink);opacity:.88;padding-bottom:14px}
+.reel{position:absolute;right:14px;bottom:11px;font-size:11px;font-weight:600;color:var(--muted);
+  text-decoration:none;transition:color .2s ease}
 .reel:hover{color:var(--accent);text-decoration:underline}
-.note-line{color:var(--muted);font-size:12px;padding:6px 18px 12px}
-.clear{font-size:12.5px;color:var(--accent);cursor:pointer;background:none;border:none;padding:0}
-@media(max-width:820px){.layout{grid-template-columns:1fr;height:auto}#map{height:52vh;position:sticky;top:0}aside{border-left:none;border-top:1px solid var(--line);overflow:visible}}
+.empty{color:var(--muted);font-size:14px;padding:10px 2px}
+.note-line{color:var(--muted);font-size:12px;padding:10px 26px 18px;line-height:1.55}
+
+/* Leaflet polish */
+.leaflet-container{font-family:"Inter",system-ui,sans-serif}
+.leaflet-popup-content-wrapper{background:var(--popup-bg);color:var(--ink);border-radius:16px;
+  box-shadow:var(--shadow);border:1px solid var(--line)}
+.leaflet-popup-content{font-size:13.5px;line-height:1.5;margin:14px 17px}
+.leaflet-popup-content b{font-size:14.5px}
+.leaflet-popup-tip{background:var(--popup-bg)}
+.leaflet-popup-close-button{color:var(--muted)!important}
+.leaflet-bar{border:1px solid var(--line)!important;border-radius:13px!important;overflow:hidden;box-shadow:var(--shadow-sm)!important}
+.leaflet-bar a{background:var(--card)!important;color:var(--ink)!important;border-bottom:1px solid var(--line)!important;
+  width:34px!important;height:34px!important;line-height:34px!important}
+.leaflet-bar a:hover{background:var(--accent-soft)!important;color:var(--accent)!important}
+.leaflet-control-attribution{background:var(--panel)!important;color:var(--muted)!important;
+  font-size:10px!important;padding:2px 8px;border-radius:8px 0 0 0}
+.leaflet-control-attribution a{color:var(--muted)!important}
+.pin-dot{width:15px;height:15px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);
+  background:var(--accent);border:2.5px solid #fff;box-shadow:0 3px 9px rgba(0,0,0,.4)}
+.cluster-badge{display:flex;align-items:center;justify-content:center;border-radius:50%;
+  background:var(--accent);color:#fff;font-weight:700;font-family:"Inter",sans-serif;
+  border:3px solid rgba(255,255,255,.92);box-shadow:0 5px 16px rgba(0,0,0,.35);
+  transition:transform .2s ease}
+.cluster-badge:hover{transform:scale(1.09)}
+.marker-cluster{background:transparent}
+.marker-cluster div{background:transparent;margin:0}
+
+@media(max-width:860px){
+  header{padding:18px 18px 14px}
+  .tabs{padding:13px 18px 2px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+  .tabs::-webkit-scrollbar{display:none}
+  .tab{flex:none}
+  .layout{grid-template-columns:1fr;height:auto;min-height:0;padding:13px 18px 4px;gap:14px}
+  #map-wrap{height:54vh;position:sticky;top:12px;z-index:2}
+  aside{overflow:visible}
+  .note-line{padding:8px 18px 16px}
+  .stat{min-width:88px;padding:8px 13px}
+}
 </style>
 </head>
 <body>
-<header><h1>Saved Places Map</h1><div class="sub" id="stats">Loading…</div></header>
+<header>
+  <div class="header-row">
+    <div>
+      <h1>Saved Places Map</h1>
+      <div class="sub">Places worth visiting, from your saved Travel, Europe, Japan &amp; China collections</div>
+    </div>
+    <button class="theme-toggle" id="themeToggle" aria-label="Toggle dark mode"></button>
+  </div>
+  <div class="stats" id="stats"></div>
+</header>
 <nav class="tabs" id="tabs" role="tablist"></nav>
 <div class="layout">
-  <div id="map"></div>
+  <div id="map-wrap"><div id="map"></div></div>
   <aside>
-    <input type="search" id="search" placeholder="Search place or city…  ( / )" aria-label="Search places">
+    <div class="search-wrap">
+      <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+      <input type="search" id="search" placeholder="Search place or city…  ( / )" aria-label="Search places">
+    </div>
     <div class="chips" id="chips"></div>
     <div id="index"></div>
     <h2 id="resultsTitle">Places</h2>
     <div id="results"></div>
   </aside>
 </div>
-<div class="note-line">Pins are approximate — placed in the right city or area, not exact addresses. Places from Instagram saved collections: Travel, Europe, Japan, China.</div>
+<div class="note-line">Pins are approximate — placed in the right city or area, not exact addresses. Map labels in English via CARTO / OpenStreetMap.</div>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
 <script>
@@ -63,22 +196,64 @@ const REGIONS=[
  {id:'asia',label:'Rest of Asia',test:p=>p.continent==='Asia'&&!['Japan','India','China'].includes(p.country),view:[22,102,4]},
 ];
 let ALL=[],region=REGIONS[0],category='all',query='',country=null,city=null;
-const map=L.map('map').setView([25,40],2);
-L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:18,attribution:'© OpenStreetMap contributors'}).addTo(map);
-const cluster=L.markerClusterGroup({maxClusterRadius:55});map.addLayer(cluster);
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* Map + English-label CARTO basemaps, theme-aware */
+const map=L.map('map',{worldCopyJump:true}).setView([25,40],2);
+const TILES={
+ light:'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png',
+ dark:'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png'
+};
+let tileLayer=null;
+function applyTiles(theme){
+ if(tileLayer)map.removeLayer(tileLayer);
+ tileLayer=L.tileLayer(TILES[theme],{maxZoom:19,subdomains:'abcd',
+  attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> © <a href="https://carto.com/attributions">CARTO</a>'}).addTo(map);
+}
+const SUN='<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>';
+const MOON='<svg viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg>';
+function setTheme(theme,save){
+ document.documentElement.dataset.theme=theme;
+ applyTiles(theme);
+ $('themeToggle').innerHTML=(theme==='dark'?SUN+' Light':MOON+' Dark');
+ if(save){try{localStorage.setItem('spm-theme',theme)}catch(e){}}
+}
+setTheme(document.documentElement.dataset.theme,false);
+$('themeToggle').onclick=()=>
+ setTheme(document.documentElement.dataset.theme==='dark'?'light':'dark',true);
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',e=>{
+ let saved=null;try{saved=localStorage.getItem('spm-theme')}catch(err){}
+ if(!saved)setTheme(e.matches?'dark':'light',false);
+});
+
+const pinIcon=L.divIcon({className:'',html:'<div class="pin-dot"></div>',iconSize:[15,15],iconAnchor:[7,14],popupAnchor:[0,-13]});
+const cluster=L.markerClusterGroup({maxClusterRadius:55,showCoverageOnHover:false,
+ iconCreateFunction(c){
+  const n=c.getChildCount(),size=n<10?38:n<50?46:n<200?54:62;
+  return L.divIcon({className:'',html:`<div class="cluster-badge" style="width:${size}px;height:${size}px;font-size:${n<100?14:13}px">${n}</div>`,
+   iconSize:[size,size],iconAnchor:[size/2,size/2]});
+ }});
+map.addLayer(cluster);
+
 function inRegion(){return ALL.filter(region.test)}
 function filtered(){const q=query.toLowerCase();return inRegion().filter(p=>
  (category==='all'||p.category===category)&&(!country||p.country===country)&&(!city||p.city===city)&&
  (!q||(p.name+' '+p.city+' '+p.country+' '+p.note).toLowerCase().includes(q)))}
 function counts(list,key){const m=new Map();list.forEach(p=>m.set(p[key],(m.get(p[key])||0)+1));
  return[...m.entries()].sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0]))}
+function renderStats(){
+ $('stats').innerHTML=
+  `<div class="stat"><b>${ALL.length}</b><span>Places</span></div>`+
+  `<div class="stat"><b>${new Set(ALL.map(p=>p.country)).size}</b><span>Countries</span></div>`+
+  `<div class="stat"><b>${new Set(ALL.map(p=>p.city)).size}</b><span>Cities</span></div>`+
+  `<div class="stat"><b>${new Set(ALL.map(p=>p.continent)).size}</b><span>Continents</span></div>`;
+}
 function renderTabs(){$('tabs').innerHTML=REGIONS.map(r=>{
  const n=ALL.filter(r.test).length;if(r.id!=='world'&&!n)return'';
- return`<button class="tab${r===region?' active':''}" data-r="${r.id}" role="tab">${r.label} · ${n}</button>`}).join('');
+ return`<button class="tab${r===region?' active':''}" data-r="${r.id}" role="tab">${r.label}<span class="n">${n}</span></button>`}).join('');
  document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{region=REGIONS.find(r=>r.id===b.dataset.r);
-  country=city=null;map.setView(region.view.slice(0,2),region.view[2]);render()})}
+  country=city=null;map.flyTo(region.view.slice(0,2),region.view[2],{duration:.9});render()})}
 function renderChips(){const cats=['all',...new Set(inRegion().map(p=>p.category))];
  $('chips').innerHTML=cats.map(c=>`<button class="chip${c===category?' active':''}" data-c="${esc(c)}">${esc(c)}</button>`).join('');
  document.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{category=b.dataset.c;render()})}
@@ -97,32 +272,32 @@ function renderIndex(){const base=inRegion();let html='';
   city=city===el.dataset.city?null:el.dataset.city;render();fitTo(filtered())});
  document.querySelectorAll('[data-continent]').forEach(el=>el.onclick=()=>{
   const r={Europe:'europe','North America':'na',Asia:'asia'}[el.dataset.continent];
-  if(r){region=REGIONS.find(x=>x.id===r);country=city=null;map.setView(region.view.slice(0,2),region.view[2]);render()}});
+  if(r){region=REGIONS.find(x=>x.id===r);country=city=null;map.flyTo(region.view.slice(0,2),region.view[2],{duration:.9});render()}});
  const c=$('clearFilter');if(c)c.onclick=()=>{country=city=null;render()}}
 function fitTo(list){if(!list.length)return;
- map.fitBounds(L.latLngBounds(list.map(p=>[p.lat,p.lng])).pad(0.12))}
+ map.flyToBounds(L.latLngBounds(list.map(p=>[p.lat,p.lng])).pad(0.12),{duration:.9})}
 function renderMap(list){cluster.clearLayers();
  list.forEach(p=>{if(p.lat==null||p.lng==null)return;
-  const m=L.marker([p.lat,p.lng]).bindPopup(`<b>${esc(p.name)}</b><br>${esc(p.city)}, ${esc(p.country)}<br>${esc(p.note)}`);
+  const m=L.marker([p.lat,p.lng],{icon:pinIcon})
+   .bindPopup(`<b>${esc(p.name)}</b><br>${esc(p.city)}, ${esc(p.country)}<br>${esc(p.note)}`);
   cluster.addLayer(m)})}
 function renderResults(list){$('resultsTitle').textContent=`Places · ${list.length}`;
  $('results').innerHTML=list.slice().sort((a,b)=>a.country.localeCompare(b.country)||a.city.localeCompare(b.city)||a.name.localeCompare(b.name))
- .map(p=>`<div class="card" data-lat="${p.lat}" data-lng="${p.lng}"><b>${esc(p.name)}</b>
-  <div class="meta">${esc(p.city)} · ${esc(p.country)} · ${esc(p.category)} · ${esc(p.collection)}</div>
+ .map((p,i)=>`<div class="card" style="animation-delay:${Math.min(i,14)*28}ms" data-lat="${p.lat}" data-lng="${p.lng}"><b>${esc(p.name)}</b>
+  <div class="meta">${esc(p.city)} · ${esc(p.country)} · <span class="cat">${esc(p.category)}</span> · ${esc(p.collection)}</div>
   <div class="note">${esc(p.note)}</div>
-  ${p.source_url?`<a class="reel" href="${esc(p.source_url)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">View reel</a>`:''}
- </div>`).join('')||'<p class="sub">No places match.</p>';
+  ${p.source_url?`<a class="reel" href="${esc(p.source_url)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">View reel ↗</a>`:''}
+ </div>`).join('')||'<p class="empty">No places match. Try clearing the search or filters.</p>';
  document.querySelectorAll('.card').forEach(el=>el.onclick=()=>
-  map.setView([+el.dataset.lat,+el.dataset.lng],Math.max(map.getZoom(),11)))}
+  map.flyTo([+el.dataset.lat,+el.dataset.lng],Math.max(map.getZoom(),11),{duration:.9}))}
 function render(){renderTabs();renderChips();renderIndex();
  const list=filtered();renderMap(list);renderResults(list)}
 $('search').addEventListener('input',e=>{query=e.target.value.trim();render()});
 document.addEventListener('keydown',e=>{
  if(e.key==='/'&&document.activeElement!==$('search')){e.preventDefault();$('search').focus()}
  if(e.key==='Escape'){$('search').value='';query='';render()}});
-fetch('places.json').then(r=>r.json()).then(d=>{ALL=d;
- $('stats').textContent=`${d.length} places · ${new Set(d.map(p=>p.country)).size} countries · from your saved Travel, Europe, Japan & China collections`;
- render()}).catch(()=>{$('stats').textContent='Could not load places.json'});
+fetch('places.json').then(r=>r.json()).then(d=>{ALL=d;renderStats();render()})
+ .catch(()=>{$('stats').innerHTML='<div class="stat"><b>—</b><span>Could not load places.json</span></div>'});
 </script>
 </body>
 </html>
